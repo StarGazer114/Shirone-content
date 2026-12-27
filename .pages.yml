@@ -381,10 +381,10 @@ content:
     path: config/music.yaml
     format: code
 
-  - name: config-memos
-    label: Memos 说说接入
+  - name: config-moments
+    label: 动态 / Memos
     type: file
-    path: config/memos.yaml
+    path: config/moments.yaml
     format: code
 
   - name: config-font

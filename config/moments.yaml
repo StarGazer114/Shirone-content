@@ -1,0 +1,9 @@
+# 动态页配置（覆盖 src/config/momentsConfig.ts 默认值）
+enable: true
+provider: memos
+memos:
+  apiUrl: "https://memoapi.bear556.top/api/v1/memos"
+  assetBaseUrl: "https://memoapi.bear556.top"
+  pageSize: 50
+  filter: ""
+  fallbackToLocal: true
