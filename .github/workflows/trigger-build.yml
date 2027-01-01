@@ -13,6 +13,11 @@ on:
       - "assets/**"
       - "public/**"
   workflow_dispatch:
+    inputs:
+      payload:
+        description: Pages CMS context as JSON
+        required: false
+        type: string
 
 concurrency:
   group: deploy-hook
