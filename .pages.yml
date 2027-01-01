@@ -1,26 +1,38 @@
 # Pages CMS 配置 — Shirone 内容仓
-# 文档: https://pagescms.org/docs/
+# 文档: https://pagescms.org/docs/configuration/
 #
-# 仓库结构约定（与 Shirone 内容分离架构一致）：
-#   content/posts  文章        content/moments  说说      content/series  系列
-#   content/spec   独立页面    data/*.ts        结构化数据  config/*.yaml  站点配置覆盖
-#   public/images  文章配图（原样发布）          assets/images 构建期压缩的图片
+# 仓库结构约定（与 Shirone-blog 内容分离架构一致）：
+#   content/posts   文章（.md/.mdx）    content/moments  说说（.md）
+#   content/series  系列实体（平铺 .md） content/spec     独立页面（about.md 等）
+#   data/*.ts       结构化数据          config/*.yaml    站点配置覆盖
+#   public/images   原样发布图片        assets/images    构建期压缩图片
+
+# ── 全局设置 ──────────────────────────────────
+settings:
+  content:
+    # 保留表单未覆盖的已有字段（如旧文章的 priority、或手写的 license.enable / 字符串简写），避免保存时被清空
+    merge: true
+  site:
+    url: https://blog.bear556.top
 
 # ── Actions ───────────────────────────────────
+# 注意：Pages CMS 触发 workflow_dispatch 时会传入 inputs.payload，
+# 需确保 .github/workflows/trigger-build.yml 的 workflow_dispatch 已声明 payload 输入项。
 actions:
   - name: deploy
     label: 部署网站
+    icon: Rocket01
     workflow: trigger-build.yml
-    ref: current
     confirm:
       title: 确认部署？
       message: 将调用 Cloudflare Pages 的 Deploy Hook 重新构建并发布网站。
       button: 部署
 
-# ── 媒体 ──────────────────────────────────────
+# ── 媒体库 ────────────────────────────────────
 media:
   - name: images
-    label: 文章图片
+    label: 公共图片
+    icon: Image01
     input: public/images
     output: /images
     extensions:
@@ -33,20 +45,39 @@ media:
       - avif
     rename: safe
 
-# ── 内容集合 ──────────────────────────────────
+  - name: assets
+    label: 构建期图片
+    icon: Folder01
+    input: assets/images
+    output: assets/images
+    extensions:
+      - png
+      - jpg
+      - jpeg
+      - webp
+      - avif
+    rename: safe
+
+# ── 内容集合与文件 ────────────────────────────
 content:
   # ============ 文章 ============
   - name: posts
     label: 博客文章
+    icon: News01
     type: collection
     path: content/posts
+    site:
+      path: /posts/{basename}/
+    create:
+      label: 新建文章
     filename:
       template: "{primary}.md"
       field: create
     view:
       primary: title
-      fields: [title, published, draft, category, tags]
-      sort: [published]
+      fields: [title, published, draft, hidden, category, tags]
+      sort: [published, updated, title]
+      search: [title, description, category, tags, series]
       default:
         sort: published
         order: desc
@@ -65,16 +96,44 @@ content:
         options:
           format: yyyy-MM-dd
 
+      - name: publishedAt
+        label: 精确发布时间
+        type: date
+        default: ""
+        description: 可选，用于同日多篇文章排序；须与 `published` 在 `Asia/Shanghai` 时区下位于同一天
+        options:
+          time: true
+          timezone: Asia/Shanghai
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+
       - name: updated
         label: 更新日期
         type: date
+        default: ""
         options:
           format: yyyy-MM-dd
+
+      - name: updatedAt
+        label: 精确更新时间
+        type: date
+        default: ""
+        description: 可选，需先填写 `updated` 且与之在 `Asia/Shanghai` 时区下位于同一天
+        options:
+          time: true
+          timezone: Asia/Shanghai
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
 
       - name: draft
         label: 草稿
         type: boolean
         default: false
+        description: 设为开启后生产构建不会生成页面
+
+      - name: hidden
+        label: 未列出（隐藏）
+        type: boolean
+        default: false
+        description: 不出现在首页、归档、标签、分类、系列、RSS、搜索与 sitemap 中，但直链仍可访问
 
       - name: description
         label: 文章摘要
@@ -98,7 +157,7 @@ content:
       - name: category
         label: 分类
         type: string
-        description: 留空则不显示分类
+        description: 留空则回退所属系列的默认分类或显示为未分类
 
       - name: pinned
         label: 置顶
@@ -113,17 +172,57 @@ content:
       - name: lang
         label: 语言
         type: string
-        description: 留空跟随站点，如 zh-CN / en / ja
+        description: 留空跟随站点语言，可选 `zh_CN` / `zh_TW` / `en` / `ja` / `ko` / `es` / `th` / `vi` / `id` / `tr`（兼容 `zh-CN` 等写法）
 
       - name: series
         label: 所属系列
-        type: string
-        description: 填系列 slug（对应 content/series 下的文件名），留空表示不属于系列
+        type: reference
+        description: 从「系列」集合中选择，存储对应的系列 slug；留空表示不属于任何系列
+        options:
+          collection: series
+          value: "{basename}"
+          label: "{primary}"
+          search: fields.title
 
       - name: seriesOrder
         label: 系列内顺序
         type: number
-        description: 留空则按发布日期排序
+        description: 整数序号，留空则按发布日期排序
+        options:
+          min: 1
+
+      - name: license
+        label: 单篇版权覆写
+        type: object
+        description: "全部留空则继承全站 `licenseConfig`；如需单篇关闭版权块，可在源码模式添加 `license.enable: false`"
+        collapsible:
+          collapsed: true
+          summary: "{fields.name}"
+        fields:
+          - name: name
+            label: 协议名称
+            type: string
+            description: 例如 `CC BY-NC-SA 4.0`
+          - name: url
+            label: 协议链接
+            type: string
+          - name: author
+            label: 作者信息
+            type: object
+            collapsible:
+              collapsed: true
+              summary: "{fields.name}"
+            fields:
+              - name: name
+                label: 作者名
+                type: string
+              - name: url
+                label: 作者主页
+                type: string
+          - name: source
+            label: 转载原文链接
+            type: string
+            description: 留空表示原创文章
 
       - name: encrypted
         label: 加密文章
@@ -152,7 +251,7 @@ content:
       - name: permalink
         label: 自定义固定链接
         type: string
-        description: 优先级高于 alias
+        description: 优先级高于 `alias`
 
       - name: body
         label: 正文
@@ -164,15 +263,21 @@ content:
   # ============ 说说 ============
   - name: moments
     label: 说说
+    icon: Pen01
     type: collection
     path: content/moments
+    site:
+      path: /moments/
+    create:
+      label: 新建说说
     filename:
-      template: "{primary}.md"
+      template: "{year}-{month}-{day}-{hour}{minute}{second}.md"
       field: create
     view:
       primary: published
-      fields: [published, pinned, location, mood]
+      fields: [published, pinned, draft, location, mood]
       sort: [published]
+      search: [location, tags]
       default:
         sort: published
         order: desc
@@ -182,7 +287,9 @@ content:
         type: date
         required: true
         options:
-          format: yyyy-MM-dd
+          time: true
+          timezone: Asia/Shanghai
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
 
       - name: pinned
         label: 置顶
@@ -196,7 +303,7 @@ content:
       - name: mood
         label: 心情图标
         type: string
-        description: Iconify 名称，如 material-symbols:sentiment-excited-outline-rounded
+        description: Iconify 名称，如 `material-symbols:sentiment-excited-outline-rounded`
 
       - name: tags
         label: 标签
@@ -206,16 +313,35 @@ content:
       - name: images
         label: 配图
         type: object
-        list: true
+        list:
+          collapsible:
+            collapsed: false
+            summary: "{fields.alt}"
         fields:
           - name: src
             label: 图片
             type: image
+            required: true
             options:
               media: images
           - name: alt
             label: 描述
             type: string
+
+      - name: encrypted
+        label: 加密说说
+        type: boolean
+        default: false
+        description: 开启加密时必须填写有效密码；注意图片仍为静态公开资源
+
+      - name: password
+        label: 访问密码
+        type: string
+        description: 填写非空密码即启用加密
+
+      - name: passwordHint
+        label: 密码提示
+        type: string
 
       - name: draft
         label: 草稿
@@ -232,14 +358,22 @@ content:
   # ============ 系列 ============
   - name: series
     label: 系列
+    icon: FileStack
     type: collection
     path: content/series
+    subfolders: false
+    site:
+      path: /series/{basename}/
+    create:
+      label: 新建系列
     filename:
       template: "{primary}.md"
       field: create
     view:
       primary: title
       fields: [title, status, defaultCategory]
+      sort: [title, status]
+      search: [title, defaultCategory]
     fields:
       - name: title
         label: 系列名
@@ -249,9 +383,13 @@ content:
       - name: status
         label: 状态
         type: select
+        default: ongoing
         options:
-          values: [ongoing, completed]
-          default: ongoing
+          values:
+            - value: ongoing
+              label: 连载中
+            - value: completed
+              label: 已完结
 
       - name: defaultCategory
         label: 默认分类
@@ -263,150 +401,188 @@ content:
         type: rich-text
         options:
           format: markdown
+          media: images
 
   # ============ 独立页面 ============
-  - name: about
-    label: 关于页
-    type: file
-    path: content/spec/about.md
-    fields:
-      - name: body
-        label: 正文
-        type: rich-text
-        options:
-          format: markdown
-          media: images
+  - name: pages
+    label: 独立页面
+    type: group
+    items:
+      - name: about
+        label: 关于页
+        icon: FileText
+        type: file
+        path: content/spec/about.md
+        site:
+          path: /about/
+        fields:
+          - name: body
+            label: 正文
+            type: rich-text
+            options:
+              format: markdown
+              media: images
 
-  - name: friends-page
-    label: 友链页说明
-    type: file
-    path: content/spec/friends.md
-    fields:
-      - name: body
-        label: 正文
-        type: rich-text
-        options:
-          format: markdown
-          media: images
+      - name: friends-page
+        label: 友链页说明
+        icon: FileText
+        type: file
+        path: content/spec/friends.md
+        description: 当前 Shirone-blog 的 `/friends/` 页面仅渲染 `data/friends.ts`，此文件作为备用说明保留
+        fields:
+          - name: body
+            label: 正文
+            type: rich-text
+            options:
+              format: markdown
+              media: images
 
   # ============ 结构化数据 ============
-  - name: friends
-    label: 友链数据
-    type: file
-    path: data/friends.ts
-    format: code
+  - name: data
+    label: 结构化数据
+    type: group
+    items:
+      - name: friends
+        label: 友链数据
+        icon: Users
+        type: file
+        path: data/friends.ts
+        site:
+          path: /friends/
+        operations:
+          create: false
+          delete: false
+        description: 由 `Shirone-friends` 仓库 GitHub Actions 自动生成，请勿手动修改
 
-  - name: skills
-    label: 技能数据
-    type: file
-    path: data/skills.ts
-    format: code
+      - name: skills
+        label: 技能数据
+        icon: FileCode
+        type: file
+        path: data/skills.ts
+        site:
+          path: /skills/
 
-  - name: projects
-    label: 项目数据
-    type: file
-    path: data/projects.ts
-    format: code
+      - name: projects
+        label: 项目数据
+        icon: FileCode
+        type: file
+        path: data/projects.ts
+        site:
+          path: /projects/
 
-  - name: timeline
-    label: 时间轴数据
-    type: file
-    path: data/timeline.ts
-    format: code
+      - name: timeline
+        label: 时间轴数据
+        icon: FileCode
+        type: file
+        path: data/timeline.ts
+        site:
+          path: /timeline/
 
-  - name: devices
-    label: 设备数据
-    type: file
-    path: data/devices.ts
-    format: code
+      - name: devices
+        label: 设备数据
+        icon: FileCode
+        type: file
+        path: data/devices.ts
+        site:
+          path: /devices/
 
-  - name: anime
-    label: 番剧数据
-    type: file
-    path: data/anime.ts
-    format: code
+      - name: anime
+        label: 番剧数据
+        icon: FileCode
+        type: file
+        path: data/anime.ts
+        site:
+          path: /anime/
 
-  - name: games
-    label: 游戏数据
-    type: file
-    path: data/games.ts
-    format: code
+      - name: games
+        label: 游戏数据
+        icon: FileCode
+        type: file
+        path: data/games.ts
+        site:
+          path: /games/
 
-  - name: music-data
-    label: 音乐数据
-    type: file
-    path: data/music.ts
-    format: code
+      - name: music-data
+        label: 音乐数据
+        icon: FileAudio
+        type: file
+        path: data/music.ts
 
-  - name: compass
-    label: 站点罗盘数据
-    type: file
-    path: data/compass.ts
-    format: code
+      - name: compass
+        label: 站点罗盘数据
+        icon: FileCode
+        type: file
+        path: data/compass.ts
+        site:
+          path: /compass/
 
   # ============ 站点配置覆盖 ============
-  - name: config-site
-    label: 站点配置
-    type: file
-    path: config/site.yaml
-    format: code
+  - name: config
+    label: 站点配置覆盖
+    type: group
+    items:
+      - name: config-site
+        label: 站点配置
+        icon: Settings02
+        type: file
+        path: config/site.yaml
 
-  - name: config-profile
-    label: 个人资料
-    type: file
-    path: config/profile.yaml
-    format: code
+      - name: config-profile
+        label: 个人资料
+        icon: Settings02
+        type: file
+        path: config/profile.yaml
 
-  - name: config-nav
-    label: 导航栏
-    type: file
-    path: config/nav-bar.yaml
-    format: code
+      - name: config-nav
+        label: 导航栏
+        icon: Settings02
+        type: file
+        path: config/nav-bar.yaml
 
-  - name: config-sidebar
-    label: 侧边栏
-    type: file
-    path: config/sidebar.yaml
-    format: code
+      - name: config-sidebar
+        label: 侧边栏
+        icon: Settings02
+        type: file
+        path: config/sidebar.yaml
 
-  - name: config-comment
-    label: 评论
-    type: file
-    path: config/comment.yaml
-    format: code
+      - name: config-comment
+        label: 评论
+        icon: Settings02
+        type: file
+        path: config/comment.yaml
 
-  - name: config-music
-    label: 音乐播放器
-    type: file
-    path: config/music.yaml
-    format: code
+      - name: config-music
+        label: 音乐播放器
+        icon: Settings02
+        type: file
+        path: config/music.yaml
 
-  - name: config-moments
-    label: 动态 / Memos
-    type: file
-    path: config/moments.yaml
-    format: code
+      - name: config-moments
+        label: 动态 / Memos
+        icon: Settings02
+        type: file
+        path: config/moments.yaml
 
-  - name: config-font
-    label: 字体
-    type: file
-    path: config/font.yaml
-    format: code
+      - name: config-font
+        label: 字体
+        icon: Settings02
+        type: file
+        path: config/font.yaml
 
-  - name: config-umami
-    label: 统计
-    type: file
-    path: config/umami.yaml
-    format: code
+      - name: config-umami
+        label: 统计
+        icon: Settings02
+        type: file
+        path: config/umami.yaml
 
-  - name: config-announcement
-    label: 公告
-    type: file
-    path: config/announcement.yaml
-    format: code
+      - name: config-announcement
+        label: 公告
+        icon: Settings02
+        type: file
+        path: config/announcement.yaml
 
-  - name: config-license
-    label: 版权协议
-    type: file
-    path: config/license.yaml
-    format: code
+      - name: config-license
+        label: 版权协议
+        icon: Settings02
+        type: file
+        path: config/license.yaml
