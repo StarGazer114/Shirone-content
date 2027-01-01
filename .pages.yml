@@ -68,6 +68,7 @@ content:
     path: content/posts
     site:
       path: /posts/{basename}/
+      template: /posts/hello-world/
     create:
       label: 新建文章
     filename:
@@ -86,6 +87,7 @@ content:
         label: 标题
         type: string
         required: true
+        preview: '[data-cms-field="title"]'
         options:
           maxlength: 120
 
@@ -145,6 +147,7 @@ content:
       - name: image
         label: 封面图
         type: image
+        preview: '#post-cover img'
         options:
           media: images
 
@@ -256,6 +259,7 @@ content:
       - name: body
         label: 正文
         type: rich-text
+        preview: '.post-card .markdown-content'
         options:
           format: markdown
           media: images
@@ -379,6 +383,7 @@ content:
         label: 系列名
         type: string
         required: true
+        preview: '.series-detail .page-header__title'
 
       - name: status
         label: 状态
@@ -399,6 +404,7 @@ content:
       - name: body
         label: 系列简介
         type: rich-text
+        preview: '.series-detail__overview-markdown'
         options:
           format: markdown
           media: images
@@ -419,6 +425,7 @@ content:
           - name: body
             label: 正文
             type: rich-text
+            preview: '.markdown-content'
             options:
               format: markdown
               media: images
