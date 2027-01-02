@@ -73,12 +73,7 @@ media:
       - webp
       - avif
     rename: safe
-    
-  - name: r2
-    label: R2 (img)
-    storage: img
-    input: uploads
-    output: https://r2.bear556.top/uploads
+
 # ── 内容集合与文件 ────────────────────────────
 content:
   # ============ 文章 ============
