@@ -169,14 +169,43 @@ content:
 
       - name: tags
         label: 标签
-        type: string
-        list: true
-        description: 每个标签一项，可自由填写
+        type: select
+        description: 可从常用标签点选，或直接输入新标签回车添加
+        options:
+          multiple: true
+          allowCreate: true
+          values:
+            - AI
+            - 日常
+            - Cloudflare
+            - GitHub
+            - PagesCMS
+            - CMS
+            - 服务器
+            - 图床
+            - 对象存储
+            - 游戏
+            - 泰拉瑞亚
+            - 原神
+            - Markdown
+            - Obsidian
+            - Gemini
+            - 养生
+            - 汉化
 
       - name: category
         label: 分类
-        type: string
-        description: 留空则回退所属系列的默认分类或显示为未分类
+        type: select
+        description: 可从常用分类点选或直接输入新分类；留空则回退所属系列的默认分类或显示为未分类
+        options:
+          allowCreate: true
+          values:
+            - 技术
+            - 日常
+            - 软件
+            - 转载
+            - 发疯
+            - Examples
 
       - name: pinned
         label: 置顶
@@ -190,8 +219,31 @@ content:
 
       - name: lang
         label: 语言
-        type: string
-        description: 留空跟随站点语言，可选 `zh_CN` / `zh_TW` / `en` / `ja` / `ko` / `es` / `th` / `vi` / `id` / `tr`（兼容 `zh-CN` 等写法）
+        type: select
+        description: 留空跟随站点语言，支持下拉选择或直接输入兼容写法（如 `zh-CN`）
+        options:
+          allowCreate: true
+          values:
+            - value: zh_CN
+              label: 简体中文 (zh_CN)
+            - value: zh_TW
+              label: 繁體中文 (zh_TW)
+            - value: en
+              label: English (en)
+            - value: ja
+              label: 日本語 (ja)
+            - value: ko
+              label: 한국어 (ko)
+            - value: es
+              label: Español (es)
+            - value: th
+              label: ไทย (th)
+            - value: vi
+              label: Tiếng Việt (vi)
+            - value: id
+              label: Bahasa Indonesia (id)
+            - value: tr
+              label: Türkçe (tr)
 
       - name: series
         label: 所属系列
@@ -322,13 +374,38 @@ content:
 
       - name: mood
         label: 心情图标
-        type: string
-        description: Iconify 名称，如 `material-symbols:sentiment-excited-outline-rounded`
+        type: select
+        description: 可点选常用心情图标，或直接输入任意 Iconify 名称
+        options:
+          allowCreate: true
+          values:
+            - value: material-symbols:sentiment-excited-outline-rounded
+              label: 开心 / 兴奋
+            - value: material-symbols:sentiment-satisfied-outline-rounded
+              label: 愉快
+            - value: material-symbols:sentiment-calm-outline-rounded
+              label: 平静
+            - value: material-symbols:sentiment-neutral-outline-rounded
+              label: 发呆 / 一般
+            - value: material-symbols:sentiment-stressed-outline-rounded
+              label: 焦虑 / 忙碌
+            - value: material-symbols:mood-bad-outline-rounded
+              label: 低落
 
       - name: tags
         label: 标签
-        type: string
-        list: true
+        type: select
+        description: 可从常用标签点选，或直接输入新标签回车添加
+        options:
+          multiple: true
+          allowCreate: true
+          values:
+            - 日常
+            - 碎碎念
+            - 技术
+            - 随拍
+            - 思考
+            - 游戏
 
       - name: images
         label: 配图
@@ -414,8 +491,17 @@ content:
 
       - name: defaultCategory
         label: 默认分类
-        type: string
-        description: 系列内文章未单独指定分类时的回退值
+        type: select
+        description: 系列内文章未单独指定分类时的回退值，可点选或直接输入新分类
+        options:
+          allowCreate: true
+          values:
+            - 技术
+            - 日常
+            - 软件
+            - 转载
+            - 发疯
+            - Examples
 
       - name: body
         label: 系列简介
