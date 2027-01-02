@@ -114,58 +114,25 @@ content:
         options:
           format: yyyy-MM-dd
 
-      - name: publishedAt
-        label: 精确发布时间
-        type: date
-        default: ""
-        description: 可选，用于同日多篇文章排序；须与 `published` 在 `Asia/Shanghai` 时区下位于同一天
-        options:
-          time: true
-          timezone: Asia/Shanghai
-          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
-
-      - name: updated
-        label: 更新日期
-        type: date
-        default: ""
-        options:
-          format: yyyy-MM-dd
-
-      - name: updatedAt
-        label: 精确更新时间
-        type: date
-        default: ""
-        description: 可选，需先填写 `updated` 且与之在 `Asia/Shanghai` 时区下位于同一天
-        options:
-          time: true
-          timezone: Asia/Shanghai
-          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
-
       - name: draft
         label: 草稿
         type: boolean
         default: false
         description: 设为开启后生产构建不会生成页面
 
-      - name: hidden
-        label: 未列出（隐藏）
-        type: boolean
-        default: false
-        description: 不出现在首页、归档、标签、分类、系列、RSS、搜索与 sitemap 中，但直链仍可访问
-
-      - name: description
-        label: 文章摘要
-        type: text
-        description: 用于 SEO 与列表展示，留空自动截取正文
+      - name: category
+        label: 分类
+        type: select
+        description: 可从常用分类点选或直接输入新分类；留空则回退所属系列的默认分类或显示为未分类
         options:
-          maxlength: 300
-
-      - name: image
-        label: 封面图
-        type: image
-        preview: '#post-cover img'
-        options:
-          media: r2
+          allowCreate: true
+          values:
+            - 技术
+            - 日常
+            - 软件
+            - 转载
+            - 发疯
+            - Examples
 
       - name: tags
         label: 标签
@@ -193,24 +160,73 @@ content:
             - 养生
             - 汉化
 
-      - name: category
-        label: 分类
-        type: select
-        description: 可从常用分类点选或直接输入新分类；留空则回退所属系列的默认分类或显示为未分类
+      - name: image
+        label: 封面图
+        type: image
+        preview: '#post-cover img'
         options:
-          allowCreate: true
-          values:
-            - 技术
-            - 日常
-            - 软件
-            - 转载
-            - 发疯
-            - Examples
+          media: r2
+
+      - name: description
+        label: 文章摘要
+        type: text
+        description: 用于 SEO 与列表展示，留空自动截取正文
+        options:
+          maxlength: 300
+
+      - name: body
+        label: 正文
+        type: rich-text
+        preview: '.post-card .markdown-content'
+        options:
+          format: markdown
+          media: r2
+
+      - name: _advanced
+        label: false
+        type: fold-section
+        options:
+          title: 高级选项
+          description: 精确时间、更新日期、置顶 / 未列出、语言、系列、单篇版权、加密与自定义链接
+          collapsed: true
+
+      - name: publishedAt
+        label: 精确发布时间
+        type: date
+        default: ""
+        description: 可选，用于同日多篇文章排序；须与 `published` 在 `Asia/Shanghai` 时区下位于同一天
+        options:
+          time: true
+          timezone: Asia/Shanghai
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+
+      - name: updated
+        label: 更新日期
+        type: date
+        default: ""
+        options:
+          format: yyyy-MM-dd
+
+      - name: updatedAt
+        label: 精确更新时间
+        type: date
+        default: ""
+        description: 可选，需先填写 `updated` 且与之在 `Asia/Shanghai` 时区下位于同一天
+        options:
+          time: true
+          timezone: Asia/Shanghai
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
 
       - name: pinned
         label: 置顶
         type: boolean
         default: false
+
+      - name: hidden
+        label: 未列出（隐藏）
+        type: boolean
+        default: false
+        description: 不出现在首页、归档、标签、分类、系列、RSS、搜索与 sitemap 中，但直链仍可访问
 
       - name: comment
         label: 开启评论
@@ -324,14 +340,6 @@ content:
         type: string
         description: 优先级高于 `alias`
 
-      - name: body
-        label: 正文
-        type: rich-text
-        preview: '.post-card .markdown-content'
-        options:
-          format: markdown
-          media: r2
-
   # ============ 说说 ============
   - name: moments
     label: 说说
@@ -363,14 +371,45 @@ content:
           timezone: Asia/Shanghai
           format: "yyyy-MM-dd'T'HH:mm:ssXXX"
 
-      - name: pinned
-        label: 置顶
-        type: boolean
-        default: false
+      - name: body
+        label: 正文
+        type: rich-text
+        options:
+          format: markdown
+          media: r2
 
-      - name: location
-        label: 地点
-        type: string
+      - name: images
+        label: 配图
+        type: object
+        list:
+          collapsible:
+            collapsed: false
+            summary: "{fields.alt}"
+        fields:
+          - name: src
+            label: 图片
+            type: image
+            required: true
+            options:
+              media: r2
+          - name: alt
+            label: 描述
+            type: string
+
+      - name: tags
+        label: 标签
+        type: select
+        description: 可从常用标签点选，或直接输入新标签回车添加
+        options:
+          multiple: true
+          allowCreate: true
+          values:
+            - 日常
+            - 碎碎念
+            - 技术
+            - 随拍
+            - 思考
+            - 游戏
 
       - name: mood
         label: 心情图标
@@ -392,38 +431,27 @@ content:
             - value: material-symbols:mood-bad-outline-rounded
               label: 低落
 
-      - name: tags
-        label: 标签
-        type: select
-        description: 可从常用标签点选，或直接输入新标签回车添加
-        options:
-          multiple: true
-          allowCreate: true
-          values:
-            - 日常
-            - 碎碎念
-            - 技术
-            - 随拍
-            - 思考
-            - 游戏
+      - name: location
+        label: 地点
+        type: string
 
-      - name: images
-        label: 配图
-        type: object
-        list:
-          collapsible:
-            collapsed: false
-            summary: "{fields.alt}"
-        fields:
-          - name: src
-            label: 图片
-            type: image
-            required: true
-            options:
-              media: r2
-          - name: alt
-            label: 描述
-            type: string
+      - name: draft
+        label: 草稿
+        type: boolean
+        default: false
+
+      - name: _advanced
+        label: false
+        type: fold-section
+        options:
+          title: 高级选项
+          description: 置顶与加密说说设置
+          collapsed: true
+
+      - name: pinned
+        label: 置顶
+        type: boolean
+        default: false
 
       - name: encrypted
         label: 加密说说
@@ -439,18 +467,6 @@ content:
       - name: passwordHint
         label: 密码提示
         type: string
-
-      - name: draft
-        label: 草稿
-        type: boolean
-        default: false
-
-      - name: body
-        label: 正文
-        type: rich-text
-        options:
-          format: markdown
-          media: r2
 
   # ============ 系列 ============
   - name: series
