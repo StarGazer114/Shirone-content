@@ -30,6 +30,22 @@ actions:
 
 # ── 媒体库 ────────────────────────────────────
 media:
+  - name: r2
+    label: R2 图床
+    icon: CloudUpload
+    storage: img
+    input: ""
+    output: https://r2.bear556.top
+    extensions:
+      - png
+      - jpg
+      - jpeg
+      - gif
+      - webp
+      - svg
+      - avif
+    rename: safe
+
   - name: images
     label: 公共图片
     icon: Image01
@@ -154,7 +170,7 @@ content:
         type: image
         preview: '#post-cover img'
         options:
-          media: images
+          media: r2
 
       - name: tags
         label: 标签
@@ -267,7 +283,7 @@ content:
         preview: '.post-card .markdown-content'
         options:
           format: markdown
-          media: images
+          media: r2
 
   # ============ 说说 ============
   - name: moments
@@ -332,7 +348,7 @@ content:
             type: image
             required: true
             options:
-              media: images
+              media: r2
           - name: alt
             label: 描述
             type: string
@@ -362,7 +378,7 @@ content:
         type: rich-text
         options:
           format: markdown
-          media: images
+          media: r2
 
   # ============ 系列 ============
   - name: series
@@ -412,7 +428,7 @@ content:
         preview: '.series-detail__overview-markdown'
         options:
           format: markdown
-          media: images
+          media: r2
 
   # ============ 独立页面 ============
   - name: pages
@@ -433,7 +449,7 @@ content:
             preview: '.markdown-content'
             options:
               format: markdown
-              media: images
+              media: r2
 
       - name: friends-page
         label: 友链页说明
@@ -447,7 +463,7 @@ content:
             type: rich-text
             options:
               format: markdown
-              media: images
+              media: r2
 
   # ============ 结构化数据 ============
   - name: data
