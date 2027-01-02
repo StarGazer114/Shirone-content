@@ -87,7 +87,7 @@ content:
         label: 标题
         type: string
         required: true
-        preview: '[data-cms-field="title"]'
+        preview: '.post-card .text-3xl > .inline-block'
         options:
           maxlength: 120
 
@@ -593,3 +593,15 @@ content:
         icon: Settings02
         type: file
         path: config/license.yaml
+
+      - name: config-footer
+        label: 页脚开关
+        icon: Settings02
+        type: file
+        path: config/footer.yaml
+
+      - name: config-footer-html
+        label: 页脚 HTML / 脚本
+        icon: FileCode
+        type: file
+        path: config/footer.html

@@ -1,0 +1,2 @@
+# 启用页脚自定义 HTML 注入（读取 config/footer.html）
+enable: true
