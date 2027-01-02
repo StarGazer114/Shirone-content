@@ -123,7 +123,6 @@ content:
       - name: category
         label: 分类
         type: select
-        description: 可从常用分类点选或直接输入新分类；留空则回退所属系列的默认分类或显示为未分类
         options:
           allowCreate: true
           values:
@@ -137,7 +136,6 @@ content:
       - name: tags
         label: 标签
         type: select
-        description: 可从常用标签点选，或直接输入新标签回车添加
         options:
           multiple: true
           allowCreate: true
@@ -187,7 +185,6 @@ content:
         type: fold-section
         options:
           title: 高级选项
-          description: 精确时间、更新日期、置顶 / 未列出、语言、系列、单篇版权、加密与自定义链接
           collapsed: true
 
       - name: publishedAt
@@ -399,7 +396,6 @@ content:
       - name: tags
         label: 标签
         type: select
-        description: 可从常用标签点选，或直接输入新标签回车添加
         options:
           multiple: true
           allowCreate: true
@@ -445,7 +441,6 @@ content:
         type: fold-section
         options:
           title: 高级选项
-          description: 置顶与加密说说设置
           collapsed: true
 
       - name: pinned
